@@ -1,21 +1,35 @@
-import { getSession } from "@tanstack/react-start/server";
+import { deleteCookie, getCookie, setCookie } from "@tanstack/react-start/server";
+import { issueAdminToken, verifyAdminToken, SESSION_TTL_SECONDS } from "./admin-session-token.server";
 
-export type AdminSessionData = { authenticated?: boolean };
+function sessionSecret(): string | null {
+  const secret = process.env["ADMIN_SESSION_SECRET"];
+  return secret && secret.length >= 32 ? secret : null;
+}
 
-export function adminSessionConfig() {
-  const password = process.env["ADMIN_SESSION_SECRET"];
-  if (!password || password.length < 32) return null;
-  return {
-    password,
-    name: "admin",
-    maxAge: 60 * 60 * 8,
-    cookie: { httpOnly: true, secure: process.env["NODE_ENV"] === "production", sameSite: "lax" as const, path: "/" },
-  };
+const isProduction = process.env["NODE_ENV"] === "production";
+const cookieName = isProduction ? "__Host-ecomtik-admin-v2" : "ecomtik-admin-v2";
+const cookieOptions = { httpOnly: true, secure: isProduction, sameSite: "lax" as const, path: "/" };
+
+export function adminConfigured(): boolean {
+  return sessionSecret() !== null;
+}
+
+export function startAdminSession(): void {
+  const secret = sessionSecret();
+  if (!secret) throw new Error("not_authenticated");
+  setCookie(cookieName, issueAdminToken(secret), { ...cookieOptions, maxAge: SESSION_TTL_SECONDS });
+}
+
+export function endAdminSession(): void {
+  deleteCookie(cookieName, cookieOptions);
+}
+
+export function isAdminAuthenticated(): boolean {
+  const secret = sessionSecret();
+  const token = getCookie(cookieName);
+  return Boolean(secret && token && verifyAdminToken(secret, token));
 }
 
 export async function requireAdmin(): Promise<void> {
-  const config = adminSessionConfig();
-  if (!config) throw new Error("not_authenticated");
-  const session = await getSession<AdminSessionData>(config);
-  if (session.data.authenticated !== true) throw new Error("not_authenticated");
+  if (!isAdminAuthenticated()) throw new Error("not_authenticated");
 }

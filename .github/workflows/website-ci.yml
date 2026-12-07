@@ -30,7 +30,7 @@ jobs:
         run: |
           npm run lint -- --rule 'prettier/prettier: off'
       - run: npm run build
-      - name: Sitemap integrity
-        run: node --test scripts/sitemap.test.mjs
+      - name: Sitemap and admin session integrity
+        run: node --experimental-strip-types --test scripts/sitemap.test.mjs scripts/admin-session.test.mjs
       - name: Production dependency audit
         run: npm audit --omit=dev --audit-level=high
