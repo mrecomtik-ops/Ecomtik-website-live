@@ -24,7 +24,9 @@ function AdminLoginPage() {
       if (result.ok) {
         void navigate({ to: "/admin" });
       } else if (result.reason === "not_configured") {
-        setError("Admin login isn't configured yet (missing ADMIN_PASSWORD / ADMIN_SESSION_SECRET).");
+        setError("Sign-in is temporarily unavailable.");
+      } else if (result.reason === "rate_limited") {
+        setError("Too many sign-in attempts. Please try again later.");
       } else {
         setError("Incorrect password.");
       }

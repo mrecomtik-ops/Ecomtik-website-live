@@ -1,0 +1,36 @@
+name: Website checks
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - 'fix/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - name: Lint (formatting debt excluded)
+        run: |
+          npm run lint -- --rule 'prettier/prettier: off'
+      - run: npm run build
+      - name: Sitemap and admin session integrity
+        run: node --experimental-strip-types --test scripts/sitemap.test.mjs scripts/admin-session.test.mjs
+      - name: Production dependency audit
+        run: npm audit --omit=dev --audit-level=high

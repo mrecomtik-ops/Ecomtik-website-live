@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { LegalPlaceholder } from "@/components/site/LegalPlaceholder";
 
 const TITLE = "Privacy Notice | Ecomtik";
-const DESCRIPTION = "Ecomtik's privacy notice is pending confirmed legal and business details.";
+const DESCRIPTION = "How Ecomtik handles website enquiries, optional analytics and privacy requests.";
 
 export const Route = createFileRoute("/privacy")({
   head: () => ({

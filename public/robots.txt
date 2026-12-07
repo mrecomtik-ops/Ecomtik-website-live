@@ -19,3 +19,4 @@ Allow: /
 Disallow: /admin
 
 Sitemap: https://ecomtik.com/sitemap.xml
+Sitemap: https://ecomtik.com/blog-sitemap.xml

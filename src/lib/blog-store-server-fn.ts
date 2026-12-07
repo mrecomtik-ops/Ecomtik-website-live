@@ -1,5 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
-import { getSession } from "@tanstack/react-start/server";
+import { requireAdmin } from "./admin-session.server";
+import { getRecordBySlug } from "@/content/registry";
+import { z } from "zod";
 import { getStore } from "@netlify/blobs";
 import type { PublishedRecord } from "@/content/types";
 
@@ -22,6 +24,7 @@ export type CustomBlogPost = {
   status: "draft" | "published";
   createdAt: string;
   updatedAt: string;
+  publishedAt?: string;
 };
 
 const STORE_NAME = "blog-posts";
@@ -61,19 +64,11 @@ export function customPostToRecord(post: CustomBlogPost): PublishedRecord {
       supportingKeywords: [],
       bodyWordCount: post.bodyMarkdown.trim().split(/\s+/).filter(Boolean).length,
       ...(post.category ? { category: post.category } : {}),
+      ...(post.publishedAt ? { author: "Ecomtik Editorial Team", publishedAt: post.publishedAt, reviewedAt: post.updatedAt } : {}),
     },
   };
 }
 
-async function requireAdmin(): Promise<void> {
-  const password = process.env["ADMIN_SESSION_SECRET"];
-  if (!password || password.length < 32) throw new Error("not_authenticated");
-  const session = await getSession<{ authenticated?: boolean }>({
-    password,
-    name: "admin",
-  });
-  if (session.data.authenticated !== true) throw new Error("not_authenticated");
-}
 
 // --- Public reads (no auth — used by the live /blog pages) ---
 
@@ -136,12 +131,21 @@ export type SaveBlogPostInput = {
 };
 
 export const adminSaveCustomPost = createServerFn({ method: "POST" })
-  .validator((data: SaveBlogPostInput) => data)
+  .validator((data: SaveBlogPostInput) => z.object({
+    slug: z.string().max(80).optional(),
+    title: z.string().trim().min(1).max(180),
+    description: z.string().max(320),
+    h1: z.string().trim().min(1).max(200),
+    category: z.string().max(80),
+    primaryCtaPath: z.string().max(300).refine((value) => !value || /^\/(?!\/)[a-zA-Z0-9/_-]*$/.test(value)),
+    bodyMarkdown: z.string().trim().min(1).max(100000),
+    status: z.enum(["draft", "published"]),
+  }).parse(data))
   .handler(async ({ data }): Promise<{ ok: true; slug: string } | { ok: false; reason: string }> => {
     await requireAdmin();
 
     const slug = slugify(data.slug || data.title);
-    if (!slug) return { ok: false, reason: "invalid_slug" };
+    if (!slug || getRecordBySlug("blog", slug)) return { ok: false, reason: "invalid_slug" };
     if (!data.title.trim() || !data.h1.trim() || !data.bodyMarkdown.trim()) {
       return { ok: false, reason: "missing_fields" };
     }
@@ -159,6 +163,11 @@ export const adminSaveCustomPost = createServerFn({ method: "POST" })
       status: data.status,
       createdAt: existing?.createdAt || now,
       updatedAt: now,
+      ...(existing?.publishedAt
+        ? { publishedAt: existing.publishedAt }
+        : data.status === "published" && existing?.status !== "published"
+          ? { publishedAt: now }
+          : {}),
     };
 
     await store().setJSON(slug, post);
