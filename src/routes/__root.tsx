@@ -13,12 +13,11 @@ import { useEffect, useRef, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { trackEvent } from "@/lib/analytics";
+import { AnalyticsPreferences } from "@/components/site/AnalyticsPreferences";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { WhatsAppButton } from "@/components/site/WhatsAppButton";
 import { JsonLd, ORGANIZATION_JSON_LD } from "@/components/site/JsonLd";
-
-const GA_MEASUREMENT_ID = "G-C33SDCHS6X";
 
 function NotFoundComponent() {
   return (
@@ -124,16 +123,6 @@ function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <head>
-        {/* Google tag (gtag.js) — must stay immediately after <head>, one tag per page. */}
-        <script async src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`} />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());
-gtag('config', '${GA_MEASUREMENT_ID}');`,
-          }}
-        />
         <HeadContent />
       </head>
       <body>
@@ -161,7 +150,9 @@ function RootComponent() {
       isFirstRender.current = false;
       return;
     }
-    trackEvent("page_view", { page_path: pathname, page_title: document.title });
+    if (!pathname.startsWith("/admin")) {
+      trackEvent("page_view", { page_path: pathname, page_title: document.title });
+    }
   }, [pathname]);
 
   const isAdmin = pathname === "/admin" || pathname.startsWith("/admin/");
@@ -186,6 +177,7 @@ function RootComponent() {
         </main>
         <SiteFooter />
         <WhatsAppButton />
+        <AnalyticsPreferences />
       </div>
     </QueryClientProvider>
   );

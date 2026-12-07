@@ -1,5 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import nodemailer from "nodemailer";
+import { z } from "zod";
+import { takeRequestSlot } from "./request-throttle.server";
 import { getRecordById } from "@/content/registry";
 
 export type ContactSubmission = {
@@ -85,7 +87,22 @@ function validate(input: ContactSubmission): string | null {
 export const submitContact = createServerFn({ method: "POST" })
   .validator((data: ContactSubmission) => data)
   .handler(async ({ data }): Promise<ContactResult> => {
-    const validationError = validate(data);
+    if (!takeRequestSlot("contact", 5, 15 * 60 * 1000)) {
+      return { ok: false, reason: "rate_limited" };
+    }
+    const parsed = z.object({
+      name: z.string().max(120),
+      email: z.string().max(200),
+      whatsapp: z.string().max(40),
+      service: z.string().max(120),
+      marketplace: z.string().max(120),
+      storeUrl: z.string().max(300),
+      message: z.string().max(4000),
+      honeypot: z.string().max(100),
+      startedAt: z.number().finite(),
+    }).safeParse(data);
+    if (!parsed.success) return { ok: false, reason: "invalid_input" };
+    const validationError = validate(parsed.data);
     if (validationError) {
       console.warn("[contact] rejected submission:", validationError);
       return { ok: false, reason: validationError };
@@ -113,14 +130,17 @@ export const submitContact = createServerFn({ method: "POST" })
     try {
       const transporter = nodemailer.createTransport({
         service: "gmail",
+        connectionTimeout: 10000,
+        greetingTimeout: 10000,
+        socketTimeout: 15000,
         auth: { user: gmailUser, pass: gmailAppPassword },
       });
 
       await transporter.sendMail({
         from: `"Ecomtik Enquiries" <${gmailUser}>`,
         to: toAddress,
-        replyTo: `"${data.name}" <${data.email}>`,
-        subject: `New enquiry — ${data.name}`,
+        replyTo: { name: data.name.replace(/[\r\n]/g, " "), address: data.email },
+        subject: `New enquiry — ${data.name.replace(/[\r\n]/g, " ")}`,
         text: [
           `Name: ${data.name}`,
           `Email: ${data.email}`,
@@ -135,7 +155,7 @@ export const submitContact = createServerFn({ method: "POST" })
 
       return { ok: true };
     } catch (error) {
-      console.error("[contact] Gmail SMTP send failed", error);
+      console.error("[contact] Gmail SMTP send failed", error instanceof Error ? error.name : "unknown");
       return { ok: false, reason: "network_error" };
     }
   });
