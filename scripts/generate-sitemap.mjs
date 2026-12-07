@@ -10,10 +10,11 @@ const recordsPath = path.join(here, "..", "src", "content", "records.json");
 const outPath = path.join(here, "..", "public", "sitemap.xml");
 
 const ORIGIN = "https://ecomtik.com";
-const INACTIVE_IDS = new Set(["S06", "S07", "S17", "S18", "S19"]);
+const INACTIVE_IDS = new Set();
+const resourceSlugs = JSON.parse(readFileSync(path.join(here, "..", "src", "content", "resource-slugs.json"), "utf-8"));
 
 const records = JSON.parse(readFileSync(recordsPath, "utf-8"));
-const published = records.filter((r) => !INACTIVE_IDS.has(r.metadata.id));
+const published = [...records.filter((r) => !INACTIVE_IDS.has(r.metadata.id)), ...resourceSlugs.map((slug) => ({ metadata: { path: `/resources/${slug}` } }))];
 
 const urls = published
   .map((r) => {

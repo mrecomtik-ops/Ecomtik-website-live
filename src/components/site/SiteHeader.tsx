@@ -83,6 +83,7 @@ export function SiteHeader() {
                 </NavigationMenuLink>
               </NavigationMenuItem>
             ))}
+            <NavigationMenuItem><a href="/resources/tools" className={NAV_LINK_CLASS}>Tools</a></NavigationMenuItem>
           </NavigationMenuList>
         </NavigationMenu>
 
@@ -91,7 +92,7 @@ export function SiteHeader() {
             to="/contact"
             className="hidden rounded-full bg-brand px-6 py-3 text-[13px] font-semibold text-ink shadow-[0_10px_30px_-12px_color-mix(in_oklab,var(--brand)_80%,transparent)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-brand-amber sm:inline-flex"
           >
-            Start Growing
+            Request Quote
           </Link>
           <button
             type="button"
@@ -108,6 +109,9 @@ export function SiteHeader() {
       {open && (
         <div className="max-h-[calc(100svh-7rem)] overflow-y-auto border-t border-border bg-warm xl:hidden">
           <nav className="mx-auto flex max-w-[1280px] flex-col px-6 py-4">
+            <a href="/resources/tools" className="border-b border-border/60 py-3.5 text-base font-bold text-graphite">Free seller tools</a>
+            <a href="/resources/free-audit" className="border-b border-border/60 py-3.5 text-base font-bold text-graphite">Request audit</a>
+            <a href="/resources/arabic" lang="ar" className="border-b border-border/60 py-3.5 text-base font-bold text-graphite">العربية</a>
             <Link
               to="/"
               activeOptions={{ exact: true }}

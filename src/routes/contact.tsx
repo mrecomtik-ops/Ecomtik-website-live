@@ -6,9 +6,10 @@ import { PageHero } from "@/components/site/PageHero";
 import { Contact } from "@/components/site/Contact";
 
 export const Route = createFileRoute("/contact")({
-  validateSearch: (search: Record<string, unknown>): { service?: string } => {
+  validateSearch: (search: Record<string, unknown>): { service?: string; intent?: string } => {
     const service = search["service"];
-    return typeof service === "string" ? { service } : {};
+    const intent = search["intent"];
+    return { ...(typeof service === "string" ? { service } : {}), ...(typeof intent === "string" ? { intent } : {}) };
   },
   loader: () => {
     const record = getRecordById("contact");
@@ -21,7 +22,7 @@ export const Route = createFileRoute("/contact")({
 
 function ContactPage() {
   const record = Route.useLoaderData();
-  const { service } = Route.useSearch();
+  const { service, intent } = Route.useSearch();
   return (
     <>
       <PageHero
@@ -30,7 +31,7 @@ function ContactPage() {
         intro={record.metadata.description}
         crumbs={[{ label: "Contact" }]}
       />
-      <Contact initialServiceId={service} />
+      <Contact key={(service ?? "") + (intent ?? "")} initialServiceId={service} initialIntent={intent} />
     </>
   );
 }
