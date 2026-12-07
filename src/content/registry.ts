@@ -1,12 +1,8 @@
 import rawRecords from "./records.json";
 import type { ContentRecord, ContentType, PublishedRecord } from "./types";
 
-// Per the spec's own section 4 publication table: legacy offers needing
-// reconfirmation (S06 wholesale, S07 Brand Registry) and proposed/unconfirmed
-// capabilities (S17 account health, S18 FBA operations, S19 Noon) are built
-// and kept in the registry, but are not linked or routed publicly until a
-// business owner confirms current delivery capacity.
-const INACTIVE_IDS = new Set(["S06", "S07", "S17", "S18", "S19"]);
+// Service listings are scoped enquiry pages; delivery capacity is confirmed per proposal.
+const INACTIVE_IDS = new Set<string>([]);
 
 const records: PublishedRecord[] = (rawRecords as ContentRecord[]).map((record) => ({
   ...record,

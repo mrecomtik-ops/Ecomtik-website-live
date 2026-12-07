@@ -112,6 +112,16 @@ export function SiteFooter() {
                 </li>
               ))}
             </ul>
+            <div className="mt-6 grid gap-2 text-sm text-white/65">
+              <a href="/resources/tools" className="hover:text-brand">Free seller tools</a>
+              <a href="/resources/free-audit" className="hover:text-brand">Request audit</a>
+              <a href="/resources/portfolio" className="hover:text-brand">Creative portfolio & briefs</a>
+              <a href="/resources/faq" className="hover:text-brand">FAQs</a>
+              <a href="/resources/company-profile" className="hover:text-brand">Company profile</a>
+              <a href="/resources/client-support" className="hover:text-brand">Client support</a>
+              <a href="/resources/referral" className="hover:text-brand">Partner enquiries</a>
+              <div className="flex flex-wrap gap-3"><a href="/resources/arabic" lang="ar">العربية</a><a href="/resources/urdu" lang="ur">اردو</a><a href="/resources/hindi" lang="hi">हिन्दी</a><a href="/resources/chinese" lang="zh">中文</a></div>
+            </div>
           </div>
 
           <div>

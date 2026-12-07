@@ -29,7 +29,9 @@ const EMPTY_FORM = {
 
 type SubmitState = "idle" | "pending" | "success" | "error";
 
-export function Contact({ initialServiceId }: { initialServiceId?: string | undefined }) {
+const INTENTS: Record<string, string> = { audit: "Initial Amazon audit request\nMarketplace and ASIN/store link:\nMain challenge:\nCurrent stage:", consultation: "Consultation request\nPreferred time and time zone:\nTopic:", quote: "Quotation request\nProject scope:\nBudget range:\nDeadline:", sourcing: "Sourcing request\nProduct specification:\nQuantity/MOQ:\nDestination:\nTarget cost:", support: "Existing client support\nProject reference:\nIssue or requested change:", referral: "Agency partnership/referral enquiry\nBusiness and proposed scope:" };
+
+export function Contact({ initialServiceId, initialIntent }: { initialServiceId?: string | undefined; initialIntent?: string | undefined }) {
   const services = getPublishedRecords("service");
   // Only pre-select a real, currently published service — an unrecognised or
   // inactive id in the URL falls back to "Not sure yet" rather than leaving
@@ -37,7 +39,7 @@ export function Contact({ initialServiceId }: { initialServiceId?: string | unde
   const validInitialServiceId = services.some((s) => s.metadata.id === initialServiceId)
     ? initialServiceId!
     : "";
-  const [form, setForm] = useState(() => ({ ...EMPTY_FORM, service: validInitialServiceId }));
+  const [form, setForm] = useState(() => ({ ...EMPTY_FORM, service: validInitialServiceId, message: initialIntent && Object.hasOwn(INTENTS,initialIntent) ? (INTENTS[initialIntent] ?? "") : "" }));
   const [startedAt] = useState(() => Date.now());
   const [state, setState] = useState<SubmitState>("idle");
 

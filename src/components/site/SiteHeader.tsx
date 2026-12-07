@@ -37,13 +37,13 @@ export function SiteHeader() {
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-black/[0.06] bg-warm/95 shadow-[0_1px_30px_-12px_rgba(8,8,8,0.12)] backdrop-blur-md">
-      <div className="mx-auto flex h-28 max-w-[1280px] items-center justify-between gap-6 px-6 lg:px-10">
+      <div className="mx-auto flex h-28 max-w-[1280px] items-center justify-between gap-3 px-6 lg:px-10 2xl:gap-6">
         <Link to="/" className="flex shrink-0 items-center" aria-label="Ecomtik home">
           <img src={IMAGES.logo} alt="Ecomtik" className="h-20 w-auto lg:h-24" />
         </Link>
 
         <NavigationMenu className="hidden max-w-none flex-none justify-start xl:flex">
-          <NavigationMenuList className="flex items-center gap-x-5 space-x-0">
+          <NavigationMenuList className="flex items-center gap-x-3 2xl:gap-x-5 space-x-0">
             <NavigationMenuItem>
               <Link
                 to="/"
@@ -83,6 +83,7 @@ export function SiteHeader() {
                 </NavigationMenuLink>
               </NavigationMenuItem>
             ))}
+            <NavigationMenuItem><a href="/resources/tools" className={NAV_LINK_CLASS}>Tools</a></NavigationMenuItem>
           </NavigationMenuList>
         </NavigationMenu>
 
@@ -91,7 +92,7 @@ export function SiteHeader() {
             to="/contact"
             className="hidden rounded-full bg-brand px-6 py-3 text-[13px] font-semibold text-ink shadow-[0_10px_30px_-12px_color-mix(in_oklab,var(--brand)_80%,transparent)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-brand-amber sm:inline-flex"
           >
-            Start Growing
+            Request Quote
           </Link>
           <button
             type="button"
@@ -108,6 +109,9 @@ export function SiteHeader() {
       {open && (
         <div className="max-h-[calc(100svh-7rem)] overflow-y-auto border-t border-border bg-warm xl:hidden">
           <nav className="mx-auto flex max-w-[1280px] flex-col px-6 py-4">
+            <a href="/resources/tools" className="border-b border-border/60 py-3.5 text-base font-bold text-graphite">Free seller tools</a>
+            <a href="/resources/free-audit" className="border-b border-border/60 py-3.5 text-base font-bold text-graphite">Request audit</a>
+            <a href="/resources/arabic" lang="ar" className="border-b border-border/60 py-3.5 text-base font-bold text-graphite">العربية</a>
             <Link
               to="/"
               activeOptions={{ exact: true }}

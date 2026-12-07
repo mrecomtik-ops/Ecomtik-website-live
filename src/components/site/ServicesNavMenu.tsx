@@ -21,7 +21,7 @@ export function ServicesMenuGrid({ onNavigate }: { onNavigate?: () => void }) {
 
   return (
     <div>
-      <div className="grid gap-x-8 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="max-h-[55vh] overflow-y-auto overscroll-contain grid gap-x-8 gap-y-7 pr-2 sm:grid-cols-2 lg:grid-cols-3">
         {groups.map(({ family, services }) => (
           <div key={family}>
             <p className="text-[11px] font-semibold tracking-[0.16em] text-brand-amber uppercase">
