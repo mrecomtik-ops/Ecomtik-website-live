@@ -9,7 +9,7 @@ export function adminSessionConfig() {
     password,
     name: "admin",
     maxAge: 60 * 60 * 8,
-    cookie: { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax" as const, path: "/" },
+    cookie: { httpOnly: true, secure: process.env["NODE_ENV"] === "production", sameSite: "lax" as const, path: "/" },
   };
 }
 

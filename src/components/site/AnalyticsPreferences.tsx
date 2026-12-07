@@ -7,8 +7,8 @@ type Choice = "allow" | "deny";
 function enableAnalytics() {
   if (window.gtag) return;
   window.dataLayer = window.dataLayer || [];
-  window.gtag = function () {
-    window.dataLayer?.push(arguments);
+  window.gtag = function (...args: unknown[]) {
+    window.dataLayer?.push(args);
   };
   window.gtag("js", new Date());
   window.gtag("config", GA_ID, { allow_google_signals: false, allow_ad_personalization_signals: false });
@@ -36,9 +36,9 @@ export function AnalyticsPreferences() {
     if (value === "allow") enableAnalytics();
     if (value === "deny" && window.gtag) {
       window.gtag("consent", "update", { analytics_storage: "denied" });
-      window.gtag = undefined;
+      delete window.gtag;
       for (const cookie of document.cookie.split(";")) {
-        const name = cookie.trim().split("=")[0];
+        const name = cookie.trim().split("=")[0] ?? "";
         if (name === "_ga" || name.startsWith("_ga_")) {
           document.cookie = name + "=; Max-Age=0; path=/";
           document.cookie = name + "=; Max-Age=0; path=/; domain=.ecomtik.com";
