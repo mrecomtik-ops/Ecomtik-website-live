@@ -37,13 +37,13 @@ export function SiteHeader() {
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-black/[0.06] bg-warm/95 shadow-[0_1px_30px_-12px_rgba(8,8,8,0.12)] backdrop-blur-md">
-      <div className="mx-auto flex h-28 max-w-[1280px] items-center justify-between gap-6 px-6 lg:px-10">
+      <div className="mx-auto flex h-28 max-w-[1280px] items-center justify-between gap-3 px-6 lg:px-10 2xl:gap-6">
         <Link to="/" className="flex shrink-0 items-center" aria-label="Ecomtik home">
           <img src={IMAGES.logo} alt="Ecomtik" className="h-20 w-auto lg:h-24" />
         </Link>
 
         <NavigationMenu className="hidden max-w-none flex-none justify-start xl:flex">
-          <NavigationMenuList className="flex items-center gap-x-5 space-x-0">
+          <NavigationMenuList className="flex items-center gap-x-3 2xl:gap-x-5 space-x-0">
             <NavigationMenuItem>
               <Link
                 to="/"

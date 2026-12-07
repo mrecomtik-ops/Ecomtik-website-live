@@ -18,3 +18,13 @@ test("robots advertises static and dynamic blog sitemaps", () => {
   assert.match(robots, /Sitemap: https:\/\/ecomtik\.com\/sitemap\.xml/);
   assert.match(robots, /Sitemap: https:\/\/ecomtik\.com\/blog-sitemap\.xml/);
 });
+
+test("all published content and resource pages are indexed exactly once",()=>{
+  const records=JSON.parse(readFileSync(new URL("../src/content/records.json",import.meta.url),"utf8"));
+  const resources=JSON.parse(readFileSync(new URL("../src/content/resource-slugs.json",import.meta.url),"utf8"));
+  const xml=readFileSync(new URL("../public/sitemap.xml",import.meta.url),"utf8");
+  const urls=[...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
+  const expected=[...records.map(r=>r.metadata.path),...resources.map(s=>"/resources/"+s)].map(p=>"https://ecomtik.com"+p);
+  assert.equal(new Set(expected).size,expected.length);
+  assert.deepEqual([...urls].sort(),expected.sort());
+});

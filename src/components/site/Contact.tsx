@@ -39,7 +39,7 @@ export function Contact({ initialServiceId, initialIntent }: { initialServiceId?
   const validInitialServiceId = services.some((s) => s.metadata.id === initialServiceId)
     ? initialServiceId!
     : "";
-  const [form, setForm] = useState(() => ({ ...EMPTY_FORM, service: validInitialServiceId, message: initialIntent ? (INTENTS[initialIntent] ?? "") : "" }));
+  const [form, setForm] = useState(() => ({ ...EMPTY_FORM, service: validInitialServiceId, message: initialIntent && Object.hasOwn(INTENTS,initialIntent) ? (INTENTS[initialIntent] ?? "") : "" }));
   const [startedAt] = useState(() => Date.now());
   const [state, setState] = useState<SubmitState>("idle");
 
