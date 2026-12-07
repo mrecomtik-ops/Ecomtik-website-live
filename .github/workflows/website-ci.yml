@@ -27,7 +27,8 @@ jobs:
       - run: npm ci
       - run: npx tsc --noEmit
       - name: Lint (formatting debt excluded)
-        run: npm run lint -- --rule 'prettier/prettier: off'
+        run: |
+          npm run lint -- --rule 'prettier/prettier: off'
       - run: npm run build
       - name: Sitemap integrity
         run: node --test scripts/sitemap.test.mjs
