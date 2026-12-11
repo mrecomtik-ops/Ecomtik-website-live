@@ -120,8 +120,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  const pathname = useRouterState({select:s=>s.location.pathname});
+  const language = pathname === "/resources/arabic" ? "ar" : pathname === "/resources/urdu" ? "ur" : pathname === "/resources/hindi" ? "hi" : pathname === "/resources/chinese" ? "zh" : "en";
   return (
-    <html lang="en">
+    <html lang={language}>
       <head>
         <HeadContent />
       </head>
@@ -169,6 +171,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <div className="flex min-h-screen flex-col bg-white">
         <JsonLd data={ORGANIZATION_JSON_LD} />
+        <JsonLd data={{"@context":"https://schema.org","@type":"WebSite","@id":"https://ecomtik.com/#website",name:"Ecomtik",url:"https://ecomtik.com/",publisher:{"@id":"https://ecomtik.com/#organization"}}}/>
         <SiteHeader />
         {/* key forces the enter animation to replay on every route change */}
         <main key={pathname} className="page-enter flex-1">

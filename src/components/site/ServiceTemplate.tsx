@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import type { PublishedRecord } from "@/content/types";
-import { getRelatedArticles, slugFromPath } from "@/content/registry";
+import { getRelatedArticles, getPublishedRecords, slugFromPath } from "@/content/registry";
 import { PageHero } from "./PageHero";
 import { MarkdownBody } from "./MarkdownBody";
 import { FinalCTA } from "./FinalCTA";
@@ -11,6 +11,7 @@ import { JsonLd, buildBreadcrumbJsonLd } from "./JsonLd";
 export function ServiceTemplate({ record }: { record: PublishedRecord }) {
   const { h1, description, family, id, path } = record.metadata;
   const relatedArticles = getRelatedArticles(record);
+  const relatedServices = getPublishedRecords("service").filter(x=>x.metadata.id!==id && (record.metadata.relatedServiceIds?.includes(x.metadata.id)||x.metadata.family===family)).slice(0,5);
 
   return (
     <>
@@ -20,6 +21,7 @@ export function ServiceTemplate({ record }: { record: PublishedRecord }) {
           { name: h1, path },
         ])}
       />
+      <JsonLd data={{"@context":"https://schema.org","@type":"Service",name:h1,description,url:"https://ecomtik.com"+path,provider:{"@id":"https://ecomtik.com/#organization"}}}/>
       <PageHero
         eyebrow={family ?? "Service"}
         title={h1}
@@ -57,6 +59,7 @@ export function ServiceTemplate({ record }: { record: PublishedRecord }) {
         </section>
       )}
 
+      {relatedServices.length>0 && <section className="bg-white py-12"><div className="mx-auto max-w-[860px] px-6 lg:px-10"><h2 className="font-display text-xl font-semibold">Related services</h2><ul className="mt-5 space-y-3">{relatedServices.map(s=><li key={s.metadata.id}><a className="font-semibold text-brand hover:underline" href={s.metadata.path}>{s.metadata.h1}</a></li>)}</ul><a className="mt-6 inline-block font-semibold underline" href="/resources/tools">Explore free seller planning tools</a></div></section>}
       <FinalCTA
         primaryServiceId={id}
         secondaryLabel="Explore all services"
