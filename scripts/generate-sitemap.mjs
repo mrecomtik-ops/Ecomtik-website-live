@@ -19,7 +19,9 @@ const published = [...records.filter((r) => !INACTIVE_IDS.has(r.metadata.id)), .
 const urls = published
   .map((r) => {
     const loc = new URL(r.metadata.path, ORIGIN).toString();
-    return `  <url>\n    <loc>${escapeXml(loc)}</loc>\n  </url>`;
+    const rawDate = r.metadata.reviewedAt || r.metadata.publishedAt;
+    const date = typeof rawDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(rawDate) && Number.isFinite(Date.parse(rawDate)) ? `\n    <lastmod>${rawDate}</lastmod>` : "";
+    return `  <url>\n    <loc>${escapeXml(loc)}</loc>${date}\n  </url>`;
   })
   .join("\n");
 

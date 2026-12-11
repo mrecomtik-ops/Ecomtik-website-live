@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import type { PublishedRecord } from "@/content/types";
-import { getRecordById, slugFromPath } from "@/content/registry";
+import { getRecordById, getPublishedRecords, slugFromPath } from "@/content/registry";
 import { PageHero } from "./PageHero";
 import { MarkdownBody } from "./MarkdownBody";
 import { Reveal } from "./Reveal";
@@ -23,6 +23,7 @@ export function ArticleTemplate({ record }: { record: PublishedRecord }) {
   } = record.metadata;
   const relatedServiceId = record.metadata.relatedServiceIds?.[0];
   const relatedService = relatedServiceId ? getRecordById(relatedServiceId) : undefined;
+  const relatedGuides = getPublishedRecords("blog").filter(x=>x.metadata.id!==record.metadata.id && (x.metadata.relatedServiceIds?.some(id=>record.metadata.relatedServiceIds?.includes(id)) || (category && x.metadata.category===category))).slice(0,4);
 
   return (
     <>
@@ -36,7 +37,7 @@ export function ArticleTemplate({ record }: { record: PublishedRecord }) {
           can render — currently sourced from src/content/records.json's
           author/publishedAt fields, set to a genuine editorial byline and
           the verified date this content first went live in production. */}
-      {author && publishedAt && (
+      {author && (
         <JsonLd
           data={{
             "@context": "https://schema.org",
@@ -46,7 +47,7 @@ export function ArticleTemplate({ record }: { record: PublishedRecord }) {
             mainEntityOfPage: canonicalOnPublication,
             author: { "@type": "Organization", name: author },
             publisher: { "@id": "https://ecomtik.com/#organization" },
-            datePublished: publishedAt,
+            ...(publishedAt ? { datePublished: publishedAt } : {}),
             ...(record.metadata.reviewedAt ? { dateModified: record.metadata.reviewedAt } : {}),
             ...(image ? { image: `${SITE_ORIGIN}${image}` } : {}),
           }}
@@ -103,6 +104,7 @@ export function ArticleTemplate({ record }: { record: PublishedRecord }) {
             <MarkdownBody markdown={record.bodyMarkdown} />
           </Reveal>
 
+          {relatedGuides.length>0 && <section className="mt-10 border-t border-ink/10 pt-8"><h2 className="font-display text-xl font-semibold text-ink">Related seller guides</h2><ul className="mt-4 space-y-3">{relatedGuides.map(guide=><li key={guide.metadata.id}><a className="font-medium text-brand underline-offset-4 hover:underline" href={guide.metadata.path}>{guide.metadata.h1}</a></li>)}</ul></section>}
           {relatedService && relatedService.status === "published" ? (
             <div className="mt-14 rounded-[24px] border border-ink/8 bg-softgray p-8">
               <p className="text-sm font-semibold text-ink">Need a structured review?</p>

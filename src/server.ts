@@ -60,6 +60,7 @@ export default {
       headers.set("X-Frame-Options", "DENY");
       headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
       headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+      if (normalized.status >= 400) headers.set("X-Robots-Tag", "noindex");
       if (pathname === "/admin" || pathname.startsWith("/admin/") || pathname.startsWith("/_serverFn")) {
         headers.set("Cache-Control", "private, no-store");
         headers.set("X-Robots-Tag", "noindex, nofollow");

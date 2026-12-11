@@ -17,6 +17,8 @@ export function buildRecordHead(record: PublishedRecord) {
       { property: "og:type", content: type === "blog" ? "article" : "website" },
       { property: "og:url", content: canonicalOnPublication },
       { property: "og:image", content: ogImage },
+      ...(type === "blog" && record.metadata.publishedAt ? [{property:"article:published_time",content:record.metadata.publishedAt}] : []),
+      ...(type === "blog" && record.metadata.reviewedAt ? [{property:"article:modified_time",content:record.metadata.reviewedAt}] : []),
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [{ rel: "canonical", href: canonicalOnPublication }],

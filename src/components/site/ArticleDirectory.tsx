@@ -6,13 +6,15 @@ import { Reveal } from "./Reveal";
 
 export function ArticleDirectory({ extra = [] }: { extra?: PublishedRecord[] }) {
   const articles = [...extra, ...getPublishedRecords("blog")];
+  const categories = Array.from(new Set(articles.map(a=>a.metadata.category??"Other guides")));
 
   return (
     <section className="bg-white py-20 lg:py-28">
       <div className="mx-auto max-w-[1280px] px-6 lg:px-10">
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {articles.map((article, i) => (
-            <Reveal key={article.metadata.id} delay={i * 60}>
+        <nav aria-label="Guide topics" className="mb-8 flex flex-wrap gap-2">{categories.map((c,i)=><a key={c} href={"#topic-"+i} className="rounded-full border border-ink/10 px-4 py-2 text-sm font-medium hover:border-brand">{c}</a>)}</nav>
+        {categories.map((category,idx)=><section key={category} id={"topic-"+idx} className="scroll-mt-36 mb-10"><h2 className="mb-5 font-display text-xl font-semibold text-ink">{category}</h2><div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {articles.filter(a=>(a.metadata.category??"Other guides")===category).map((article, i) => (
+            <Reveal key={article.metadata.id} delay={Math.min(i,5) * 60}>
               <Link
                 to="/blog/$slug"
                 params={{ slug: slugFromPath(article.metadata.path) }}
@@ -34,7 +36,7 @@ export function ArticleDirectory({ extra = [] }: { extra?: PublishedRecord[] }) 
               </Link>
             </Reveal>
           ))}
-        </div>
+        </div></section>)}
       </div>
     </section>
   );

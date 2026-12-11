@@ -11,6 +11,10 @@ export const ORGANIZATION_JSON_LD = {
   "@id": "https://ecomtik.com/#organization",
   name: "Ecomtik",
   url: "https://ecomtik.com/",
+  email: "mr.ecomtik@gmail.com",
+  telephone: "+971561677408",
+  address: {"@type":"PostalAddress",streetAddress:"Al Kaabi Building, Al Karama",addressLocality:"Dubai",addressCountry:"AE"},
+  sameAs:["https://www.facebook.com/profile.php?id=61591697604837","https://www.instagram.com/ecomtik/","https://www.tiktok.com/@ecomtikservices"],
 };
 
 const SITE_ORIGIN = "https://ecomtik.com";

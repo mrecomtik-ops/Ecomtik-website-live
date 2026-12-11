@@ -117,6 +117,10 @@ export function SiteFooter() {
               <a href="/resources/free-audit" className="hover:text-brand">Request audit</a>
               <a href="/resources/portfolio" className="hover:text-brand">Creative portfolio & briefs</a>
               <a href="/resources/faq" className="hover:text-brand">FAQs</a>
+              <a href="/resources/templates" className="hover:text-brand">Free seller worksheets</a>
+              <a href="/resources/glossary" className="hover:text-brand">Ecommerce glossary</a>
+              <a href="/resources/working-with-ecomtik" className="hover:text-brand">Working with us</a>
+              <a href="/resources/site-directory" className="hover:text-brand">Site directory</a>
               <a href="/resources/company-profile" className="hover:text-brand">Company profile</a>
               <a href="/resources/client-support" className="hover:text-brand">Client support</a>
               <a href="/resources/referral" className="hover:text-brand">Partner enquiries</a>
